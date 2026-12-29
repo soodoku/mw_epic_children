@@ -84,3 +84,11 @@ test_that("missing, repeated, renamed duplicate, and malformed targets fail", {
   a$changes <- list()
   expect_error(apply_alternative(rows, a), "Empty")
 })
+
+test_that("alternative changes require a nonempty object of named values", {
+  rows <- example_row("one", 1, 1)
+  for (values in list(NULL, list(), list("2"), list(n_sons = "2", n_sons = "3"))) {
+    a <- alternative("test", change("one", values))
+    expect_error(apply_alternative(rows, a), "values")
+  }
+})
