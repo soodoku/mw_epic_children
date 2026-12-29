@@ -103,8 +103,12 @@ apply_alternative <- function(rows, alternative) {
     key <- paste(change$epic, change$parent, sep = "\r")
     index <- which(keys == key)
     if (length(index) != 1L || key %in% touched) stop("Alternative target is missing or duplicated")
-    if (!all(names(change$values) %in% names(rows))) stop("Unknown alternative columns")
-    for (column in names(change$values)) result[index, column] <- change$values[[column]]
+    fields <- names(change$values)
+    if (!is.list(change$values) || !length(fields) || any(!nzchar(fields)) || anyDuplicated(fields)) {
+      stop("Alternative values must be a nonempty object with unique fields")
+    }
+    if (!all(fields %in% names(rows))) stop("Unknown alternative columns")
+    for (column in fields) result[index, column] <- change$values[[column]]
     touched <- c(touched, key)
   }
   validate_rows(result, children_file)
